@@ -1,0 +1,33 @@
+# Dependências
+node_modules/
+
+# Build
+dist/
+.vercel/
+
+# Testes
+coverage/
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Supabase CLI (arquivos locais)
+supabase/.branches/
+supabase/.temp/
+
+# Editor e SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code (configuração local)
+.claude/settings.local.json
+
+# Logs
+*.log

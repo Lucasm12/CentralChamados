@@ -1,0 +1,11 @@
+# Arquivos que não sobem no deploy pela Vercel CLI.
+# As variáveis de ambiente ficam no painel da Vercel, não no .env.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+coverage
+.vercel
+.claude
+*.log
