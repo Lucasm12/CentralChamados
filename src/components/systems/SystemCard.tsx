@@ -5,6 +5,7 @@ import {
   PlusIcon,
   Trash2Icon,
 } from 'lucide-react';
+import { KIND_STYLE } from '@/components/common/kind-style';
 import { LinkWithCopy } from '@/components/common/LinkWithCopy';
 import { CredentialList } from '@/components/credentials/CredentialItem';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ENVIRONMENT_KINDS } from '@/lib/constants';
+import { getInitials } from '@/lib/initials';
 import { isHttpUrl, shortUrl } from '@/lib/url';
+import { cn } from '@/lib/utils';
 import type { Credential, Environment, EnvironmentKind, System } from '@/types';
 
 export interface SystemCardActions {
@@ -34,31 +37,53 @@ interface SystemCardProps extends SystemCardActions {
   system: System;
 }
 
+function plural(count: number, singular: string, pluralForm: string) {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
 export function SystemCard({ system, ...actions }: SystemCardProps) {
   const { canDelete, onEdit, onDelete, onAddEnvironment } = actions;
+  const credentialCount = system.environments.reduce(
+    (sum, env) => sum + env.credentials.length,
+    0
+  );
 
   return (
-    <article className="bg-card rounded-xl border shadow-xs">
-      <header className="flex items-start justify-between gap-3 border-b p-4">
-        <div className="min-w-0">
-          <h2 className="text-lg font-semibold break-words">{system.name}</h2>
-          {system.description && (
-            <p className="text-muted-foreground mt-0.5 text-sm break-words">
-              {system.description}
+    <article className="bg-card rounded-2xl border shadow-sm">
+      <header className="flex items-start justify-between gap-3 p-4 sm:px-5">
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            className="app-band grid size-11 shrink-0 place-items-center rounded-xl text-base font-semibold text-white shadow-sm"
+            aria-hidden="true"
+          >
+            {getInitials(system.name).charAt(0)}
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-lg leading-tight font-semibold break-words">
+              {system.name}
+            </h2>
+            <p className="text-muted-foreground mt-0.5 text-xs">
+              {plural(system.environments.length, 'ambiente', 'ambientes')} ·{' '}
+              {plural(credentialCount, 'credencial', 'credenciais')}
             </p>
-          )}
-          {system.repository_url && isHttpUrl(system.repository_url) && (
-            <a
-              href={system.repository_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-foreground mt-1 inline-flex min-h-11 items-center gap-1 text-xs md:min-h-6"
-            >
-              <GitBranchIcon className="size-3.5" aria-hidden="true" />
-              {shortUrl(system.repository_url)}
-              <span className="sr-only">(abre em nova aba)</span>
-            </a>
-          )}
+            {system.description && (
+              <p className="text-muted-foreground mt-1.5 text-sm break-words">
+                {system.description}
+              </p>
+            )}
+            {system.repository_url && isHttpUrl(system.repository_url) && (
+              <a
+                href={system.repository_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground hover:text-foreground mt-1 inline-flex min-h-11 items-center gap-1 text-xs md:min-h-6"
+              >
+                <GitBranchIcon className="size-3.5" aria-hidden="true" />
+                {shortUrl(system.repository_url)}
+                <span className="sr-only">(abre em nova aba)</span>
+              </a>
+            )}
+          </div>
         </div>
 
         <DropdownMenu modal={false}>
@@ -95,20 +120,34 @@ export function SystemCard({ system, ...actions }: SystemCardProps) {
         </DropdownMenu>
       </header>
 
-      <div className="grid divide-y md:grid-cols-2 md:divide-x md:divide-y-0">
+      <div className="grid gap-3 px-4 pb-4 sm:px-5 sm:pb-5 md:grid-cols-2">
         {ENVIRONMENT_KINDS.map((kind) => {
+          const style = KIND_STYLE[kind.value];
+          const Icon = style.icon;
           const environments = system.environments.filter(
             (env) => env.kind === kind.value
           );
           return (
             <section
               key={kind.value}
-              className="min-w-0 p-4"
+              className="min-w-0 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/80 sm:p-4"
               aria-label={kind.label}
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
+                <h3 className="flex items-center gap-2 text-sm font-semibold">
+                  <span
+                    className={cn(
+                      'grid size-7 place-items-center rounded-lg',
+                      style.chip
+                    )}
+                    aria-hidden="true"
+                  >
+                    <Icon className="size-4" />
+                  </span>
                   {kind.label}
+                  <span className="text-muted-foreground font-normal">
+                    ({environments.length})
+                  </span>
                 </h3>
                 <Button
                   variant="ghost"
@@ -122,11 +161,16 @@ export function SystemCard({ system, ...actions }: SystemCardProps) {
               </div>
 
               {environments.length === 0 ? (
-                <p className="text-muted-foreground mt-1 text-sm italic">
-                  Nenhum ambiente cadastrado
-                </p>
+                <button
+                  type="button"
+                  onClick={() => onAddEnvironment(system, kind.value)}
+                  className="text-muted-foreground hover:border-primary/40 hover:text-primary mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 text-sm transition-colors"
+                >
+                  <PlusIcon className="size-4" aria-hidden="true" />
+                  Cadastrar ambiente de {kind.label.toLowerCase()}
+                </button>
               ) : (
-                <ul className="mt-1 grid gap-5">
+                <ul className="mt-2 grid divide-y divide-slate-200">
                   {environments.map((env) => (
                     <EnvironmentItem
                       key={env.id}
@@ -164,11 +208,11 @@ function EnvironmentItem({
   onDeleteCredential,
 }: EnvironmentItemProps) {
   return (
-    <li className="grid min-w-0 gap-2">
+    <li className="grid min-w-0 gap-2.5 py-3 first:pt-1 last:pb-0">
       <div>
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-sm font-medium">{env.name}</span>
-          <div className="flex shrink-0">
+          <span className="truncate text-sm font-semibold">{env.name}</span>
+          <div className="-mr-1 flex shrink-0">
             <Button
               variant="ghost"
               size="icon-sm"
@@ -210,7 +254,7 @@ function EnvironmentItem({
       <Button
         variant="outline"
         size="sm"
-        className="justify-self-start"
+        className="justify-self-start bg-white"
         onClick={() => onAddCredential(env)}
       >
         <PlusIcon aria-hidden="true" />

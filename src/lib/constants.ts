@@ -2,21 +2,10 @@ import type { EnvironmentKind } from '@/types';
 
 export const PAGE_SIZE = 20;
 
-export const ENVIRONMENT_KINDS: {
-  value: EnvironmentKind;
-  label: string;
-  badgeClassName: string;
-}[] = [
-  {
-    value: 'homologacao',
-    label: 'Homologação',
-    badgeClassName: 'bg-amber-100 text-amber-900',
-  },
-  {
-    value: 'producao',
-    label: 'Produção',
-    badgeClassName: 'bg-blue-100 text-blue-900',
-  },
+// Cores e ícones de cada tipo ficam em components/common/kind-style.ts.
+export const ENVIRONMENT_KINDS: { value: EnvironmentKind; label: string }[] = [
+  { value: 'homologacao', label: 'Homologação' },
+  { value: 'producao', label: 'Produção' },
 ];
 
 export const ENVIRONMENT_KIND_LABEL = Object.fromEntries(

@@ -42,7 +42,7 @@ export function CredentialItem({
   const name = context ? `${credential.label} (${context})` : credential.label;
 
   return (
-    <li className="bg-muted/40 min-w-0 rounded-lg border px-3 py-2">
+    <li className="bg-card min-w-0 rounded-lg border px-3 py-2 shadow-xs">
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
           <KeyRoundIcon

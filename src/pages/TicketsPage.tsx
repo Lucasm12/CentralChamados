@@ -4,12 +4,12 @@ import { PlusIcon, SearchIcon, TicketIcon } from 'lucide-react';
 import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
+import { SearchField } from '@/components/common/SearchField';
+import { PageActionButton, PageLayout } from '@/components/layout/PageLayout';
 import { Pagination } from '@/components/tickets/Pagination';
 import { TicketCard } from '@/components/tickets/TicketCard';
 import { TicketFormDialog } from '@/components/tickets/TicketFormDialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
@@ -90,40 +90,25 @@ export default function TicketsPage() {
   }
 
   return (
-    <div className="grid gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Chamados</h1>
-          <p className="text-muted-foreground text-sm">
-            Cada chamado com os links e as credenciais dos ambientes onde deve
-            ser testado.
-          </p>
-        </div>
-        <Button onClick={openNew}>
+    <PageLayout
+      icon={TicketIcon}
+      title="Chamados"
+      description="Cada chamado com os links e as credenciais dos ambientes onde deve ser testado."
+      action={
+        <PageActionButton onClick={openNew}>
           <PlusIcon aria-hidden="true" />
           Novo chamado
-        </Button>
-      </div>
-
-      <div className="grid max-w-md gap-1.5">
-        <Label htmlFor="busca-chamados">Buscar</Label>
-        <div className="relative">
-          <SearchIcon
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-            aria-hidden="true"
-          />
-          <Input
-            id="busca-chamados"
-            type="search"
-            className="pl-8"
-            placeholder="Número ou título do chamado"
-            value={searchText}
-            maxLength={100}
-            onChange={(event) => setSearchText(event.target.value)}
-          />
-        </div>
-      </div>
-
+        </PageActionButton>
+      }
+      toolbar={
+        <SearchField
+          id="busca-chamados"
+          value={searchText}
+          placeholder="Número ou título do chamado"
+          onChange={setSearchText}
+        />
+      }
+    >
       <section
         aria-label="Lista de chamados"
         aria-busy={tickets.isFetching}
@@ -131,7 +116,7 @@ export default function TicketsPage() {
       >
         {tickets.isPending ? (
           Array.from({ length: 3 }, (_, i) => (
-            <Skeleton key={i} className="h-40 rounded-xl" />
+            <Skeleton key={i} className="h-48 rounded-2xl bg-white shadow-sm" />
           ))
         ) : tickets.isError ? (
           <ErrorState error={tickets.error} onRetry={() => tickets.refetch()} />
@@ -206,6 +191,6 @@ export default function TicketsPage() {
         successMessage="Chamado excluído."
         onConfirm={() => deleteTicket.mutateAsync(deleting!.id)}
       />
-    </div>
+    </PageLayout>
   );
 }

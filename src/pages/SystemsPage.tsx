@@ -3,13 +3,14 @@ import { PlusIcon, SearchIcon, ServerIcon } from 'lucide-react';
 import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
+import { SearchField } from '@/components/common/SearchField';
+import { PageActionButton, PageLayout } from '@/components/layout/PageLayout';
 import { CredentialFormDialog } from '@/components/credentials/CredentialFormDialog';
 import { EnvironmentFormDialog } from '@/components/systems/EnvironmentFormDialog';
 import { SystemCard } from '@/components/systems/SystemCard';
 import { SystemFormDialog } from '@/components/systems/SystemFormDialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import {
@@ -78,43 +79,29 @@ export default function SystemsPage() {
   }
 
   return (
-    <div className="grid gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Ambientes e senhas</h1>
-          <p className="text-muted-foreground text-sm">
-            Links e credenciais de homologação e produção de cada sistema.
-          </p>
-        </div>
-        <Button onClick={openNewSystem}>
+    <PageLayout
+      icon={ServerIcon}
+      title="Ambientes e senhas"
+      description="Links e credenciais de homologação e produção de cada sistema."
+      action={
+        <PageActionButton onClick={openNewSystem}>
           <PlusIcon aria-hidden="true" />
           Novo sistema
-        </Button>
-      </div>
-
-      <div className="grid max-w-md gap-1.5">
-        <Label htmlFor="busca-sistemas">Buscar</Label>
-        <div className="relative">
-          <SearchIcon
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-            aria-hidden="true"
-          />
-          <Input
-            id="busca-sistemas"
-            type="search"
-            className="pl-8"
-            placeholder="Sistema, ambiente, link ou usuário"
-            value={search}
-            maxLength={100}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </div>
-      </div>
-
+        </PageActionButton>
+      }
+      toolbar={
+        <SearchField
+          id="busca-sistemas"
+          value={search}
+          placeholder="Sistema, ambiente, link ou usuário"
+          onChange={setSearch}
+        />
+      }
+    >
       <section aria-label="Lista de sistemas" className="grid gap-4">
         {systems.isPending ? (
           Array.from({ length: 2 }, (_, i) => (
-            <Skeleton key={i} className="h-48 rounded-xl" />
+            <Skeleton key={i} className="h-56 rounded-2xl bg-white shadow-sm" />
           ))
         ) : systems.isError ? (
           <ErrorState error={systems.error} onRetry={() => systems.refetch()} />
@@ -232,6 +219,6 @@ export default function SystemsPage() {
         successMessage="Credencial excluída."
         onConfirm={() => deleteCredential.mutateAsync(deletingCredential!.id)}
       />
-    </div>
+    </PageLayout>
   );
 }
